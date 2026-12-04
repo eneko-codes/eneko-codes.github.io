@@ -661,9 +661,9 @@ container afterwards.
 
 ### Checking
 
-Steps 1 to 5 are automated: the CI workflow runs them on GitHub after every push and
-pull request (see [Continuous integration](#continuous-integration)), and the same
-commands run locally before a push. Step 6 is manual.
+All steps run locally before a push. Steps 1 and 4 also run on GitHub after every push
+and pull request (see [Continuous integration](#continuous-integration)). Step 6 is
+manual.
 
 1. Validate HTML and CSS with the Nu Html Checker in a throwaway container. List the
    files explicitly; given the repository root it also checks `.git/` and Markdown as
@@ -719,8 +719,9 @@ user-site domain within about a minute.
 
 ### Continuous integration
 
-`.github/workflows/check.yml` runs checks 1 to 5 of [Checking](#checking) on GitHub after
-every push to `main`, on every pull request, and on demand.
+`.github/workflows/check.yml` runs checks 1 (HTML and CSS validation) and 4 (the feed) of
+[Checking](#checking) on GitHub after every push to `main`, on every pull request, and on
+demand. Checks 2, 3 and 5 run only locally.
 
 - It reports; it does not gate. Pages deploys a push on its own, so a failing run means
   the published site needs a fix, and GitHub notifies the author. The checks therefore
@@ -733,5 +734,4 @@ every push to `main`, on every pull request, and on demand.
   Checker image to a digest, the runner to `ubuntu-24.04`. Each is updated deliberately,
   after reading what changed.
 - Steps run under `shell: bash`, which GitHub runs with `-eo pipefail`, so any failing
-  command fails its step. A search that must print nothing fails the step when it finds
-  something.
+  command fails its step.

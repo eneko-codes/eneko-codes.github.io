@@ -1,4 +1,4 @@
-# Runs the checks from CLAUDE.md ("Checking") on every push and pull request. Pages
+# Runs checks 1 and 4 from CLAUDE.md ("Checking") on every push and pull request. Pages
 # deploys main on its own; this workflow only reports whether what was pushed is valid.
 name: Check
 
@@ -40,23 +40,5 @@ jobs:
           vnu --Werror --also-check-css /data/index.html /data/404.html /data/style.css
           $(test -d posts && echo /data/posts)
 
-      - name: No vendor-prefixed or proprietary CSS
-        run: |
-          if grep -rnE --include='*.html' --include='*.css' --include='*.js' -e '-(webkit|moz|ms|o)-|BlinkMacSystemFont|text-rendering|apple-|msapplication' .; then
-            exit 1
-          fi
-
-      - name: No email address in any file
-        run: |
-          if git grep -nIiE '[[:alnum:]._%+-]+@[[:alnum:].-]+\.[[:alpha:]]{2,}'; then
-            exit 1
-          fi
-
       - name: Feed is well-formed XML
         run: python3 -I -c "import xml.dom.minidom; xml.dom.minidom.parse('feed.atom')"
-
-      - name: Plain-text files are ASCII only
-        run: |
-          if LC_ALL=C grep -nP '[^\x00-\x7F]' LICENSE.txt robots.txt; then
-            exit 1
-          fi

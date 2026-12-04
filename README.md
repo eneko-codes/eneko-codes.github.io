@@ -17,7 +17,7 @@ repository is the file a browser receives.
 | `LICENSE.txt` | The copyright notice: all rights reserved. |
 | `CLAUDE.md` | The full specification the site is built to. |
 | `.nojekyll` | Tells GitHub Pages to publish the files as they are, without Jekyll. |
-| `.github/workflows/check.yml` | The CI workflow that runs the checks below on GitHub. |
+| `.github/workflows/check.yml` | The CI workflow that runs the validation and feed checks below on GitHub. |
 | `.gitignore` | Keeps local macOS and editor files out of the repository. |
 
 ## Previewing
@@ -65,9 +65,9 @@ python3 -I -c "import xml.dom.minidom; xml.dom.minidom.parse('feed.atom')"
 LC_ALL=C grep -nP '[^\x00-\x7F]' LICENSE.txt robots.txt
 ```
 
-The same checks run on GitHub after every push and pull request
+The validation and the feed check also run on GitHub after every push and pull request
 (`.github/workflows/check.yml`). They report problems; they do not stop a push from
-being published, so run them before pushing.
+being published, so run all the checks before pushing.
 ## Publishing
 
 GitHub Pages publishes the root of `main` on every push.
