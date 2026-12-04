@@ -17,6 +17,7 @@ repository is the file a browser receives.
 | `LICENSE.txt` | The copyright notice: all rights reserved. |
 | `CLAUDE.md` | The full specification the site is built to. |
 | `.nojekyll` | Tells GitHub Pages to publish the files as they are, without Jekyll. |
+| `.github/workflows/check.yml` | The CI workflow that runs the checks below on GitHub. |
 | `.gitignore` | Keeps local macOS and editor files out of the repository. |
 
 ## Previewing
@@ -39,7 +40,7 @@ the folder is served.
 Validate with the Nu Html Checker in a throwaway container (Apple's `container` tool):
 
 ```bash
-container run --rm --name personal-blog-validator -v "$PWD":/data:ro ghcr.io/validator/validator:latest vnu --also-check-css /data/index.html /data/404.html /data/style.css $(test -d posts && echo /data/posts)
+container run --rm --name personal-blog-validator -v "$PWD":/data:ro ghcr.io/validator/validator:latest vnu --Werror --also-check-css /data/index.html /data/404.html /data/style.css $(test -d posts && echo /data/posts)
 ```
 
 Then confirm that no vendor-prefixed or proprietary CSS crept in; this prints nothing:
@@ -48,12 +49,25 @@ Then confirm that no vendor-prefixed or proprietary CSS crept in; this prints no
 grep -rnE --include='*.html' --include='*.css' --include='*.js' -e '-(webkit|moz|ms|o)-|BlinkMacSystemFont|text-rendering|apple-|msapplication' .
 ```
 
-And that no file holds an email address; this prints nothing too:
+That no file holds an email address; this prints nothing too:
 
 ```bash
 git grep -nIiE '[[:alnum:]._%+-]+@[[:alnum:].-]+\.[[:alpha:]]{2,}'
 ```
 
+That the feed is well-formed XML, and that the plain-text files are ASCII only:
+
+```bash
+python3 -I -c "import xml.dom.minidom; xml.dom.minidom.parse('feed.atom')"
+```
+
+```bash
+LC_ALL=C grep -nP '[^\x00-\x7F]' LICENSE.txt robots.txt
+```
+
+The same checks run on GitHub after every push and pull request
+(`.github/workflows/check.yml`). They report problems; they do not stop a push from
+being published, so run them before pushing.
 ## Publishing
 
 GitHub Pages publishes the root of `main` on every push.

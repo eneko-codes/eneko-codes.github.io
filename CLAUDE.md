@@ -22,6 +22,7 @@ framework, no build step, no package manager, no dependencies, no JavaScript.
 | `CLAUDE.md` | This file: the specification the site is built to. |
 | `.gitignore` | Keeps macOS Finder metadata and Claude Code's local settings out of the repository. |
 | `.nojekyll` | An empty file that tells GitHub Pages the branch needs no build step, so it deploys every file as it is instead of running Jekyll. |
+| `.github/workflows/check.yml` | The CI workflow: runs the automated [checks](#checking) on GitHub after every push and pull request. |
 
 There are no other pages. There is no site generator and no frontmatter, and nothing
 discovers posts automatically: a file in `posts/` that is not listed in both
@@ -221,6 +222,7 @@ summaries. A source that cannot be read in full is not used; say so instead.
 | HTML conformance checking | The Nu Html Checker's own documentation, `https://github.com/validator/validator` |
 | EU law (copyright, text and data mining) | EUR-Lex, `https://eur-lex.europa.eu/` |
 | GitHub Pages hosting behaviour | GitHub's documentation, `https://docs.github.com/en/pages` |
+| GitHub Actions (the CI workflow) | GitHub's documentation, `https://docs.github.com/en/actions`; each action's own repository README, at the pinned commit |
 | `container` command line | The tool's own help (`container --help`) and its repository, `https://github.com/apple/container` |
 
 ### Browser availability (Baseline)
@@ -659,12 +661,17 @@ container afterwards.
 
 ### Checking
 
+Steps 1 to 5 are automated: the CI workflow runs them on GitHub after every push and
+pull request (see [Continuous integration](#continuous-integration)), and the same
+commands run locally before a push. Step 6 is manual.
+
 1. Validate HTML and CSS with the Nu Html Checker in a throwaway container. List the
    files explicitly; given the repository root it also checks `.git/` and Markdown as
-   HTML. `posts/` is listed only when it exists. It must report no errors or warnings.
+   HTML. `posts/` is listed only when it exists. It must report no errors or warnings:
+   `--Werror` makes a warning fail the command, which otherwise exits zero on warnings.
 
    ```bash
-   container run --rm --name personal-blog-validator -v "$PWD":/data:ro ghcr.io/validator/validator:latest vnu --also-check-css /data/index.html /data/404.html /data/style.css $(test -d posts && echo /data/posts)
+   container run --rm --name personal-blog-validator -v "$PWD":/data:ro ghcr.io/validator/validator:latest vnu --Werror --also-check-css /data/index.html /data/404.html /data/style.css $(test -d posts && echo /data/posts)
    ```
 
 2. The Nu Html Checker accepts vendor-prefixed CSS. This search must print nothing:
@@ -680,14 +687,27 @@ container afterwards.
    git grep -nIiE '[[:alnum:]._%+-]+@[[:alnum:].-]+\.[[:alpha:]]{2,}'
    ```
 
-4. Review every changed page in light and dark mode, at 320 CSS px width, at 200% zoom,
+4. The feed must be well-formed XML:
+
+   ```bash
+   python3 -I -c "import xml.dom.minidom; xml.dom.minidom.parse('feed.atom')"
+   ```
+
+5. Plain-text files must be ASCII only ([Encoding](#encoding)). This search must print
+   nothing:
+
+   ```bash
+   LC_ALL=C grep -nP '[^\x00-\x7F]' LICENSE.txt robots.txt
+   ```
+
+6. Review every changed page in light and dark mode, at 320 CSS px width, at 200% zoom,
    and by keyboard alone.
 
 ### Deployment
 
 The repository is `eneko-codes/eneko-codes.github.io`, GitHub's reserved user-site name:
-GitHub Pages publishes the root of `main` on every push, with no workflow or Pages
-configuration in the repository. Without the empty `.nojekyll` file at the root, Pages
+GitHub Pages publishes the root of `main` on every push, with no deploy workflow or
+Pages configuration in the repository. Without the empty `.nojekyll` file at the root, Pages
 would build the branch with Jekyll, a site generator with plugins that cannot be
 disabled; with it, Pages treats the branch as needing no build step and deploys every
 file as it is, as [Minimalism](#minimalism) requires. A push to `main` is live on the
@@ -696,3 +716,22 @@ user-site domain within about a minute.
 - Changes are committed and pushed to `main` directly, without a branch or pull request.
 - Everything committed is public immediately: nothing that
   [Author privacy](#author-privacy) excludes, and no drafts.
+
+### Continuous integration
+
+`.github/workflows/check.yml` runs checks 1 to 5 of [Checking](#checking) on GitHub after
+every push to `main`, on every pull request, and on demand.
+
+- It reports; it does not gate. Pages deploys a push on its own, so a failing run means
+  the published site needs a fix, and GitHub notifies the author. The checks therefore
+  also run locally before every push.
+- Its commands are the ones in [Checking](#checking), word for word; a change to one is
+  made in both places.
+- The token is read-only (`permissions: contents: read`), and the checkout keeps no
+  credentials (`persist-credentials: false`).
+- Every external piece is pinned: `actions/checkout` to a full commit SHA, the Nu Html
+  Checker image to a digest, the runner to `ubuntu-24.04`. Each is updated deliberately,
+  after reading what changed.
+- Steps run under `shell: bash`, which GitHub runs with `-eo pipefail`, so any failing
+  command fails its step. A search that must print nothing fails the step when it finds
+  something.

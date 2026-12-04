@@ -1,0 +1,62 @@
+# Runs the checks from CLAUDE.md ("Checking") on every push and pull request. Pages
+# deploys main on its own; this workflow only reports whether what was pushed is valid.
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# The checks only read the repository.
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        # Explicit bash runs each step with -eo pipefail, so any failing command fails it.
+        shell: bash
+    steps:
+      # Pinned to the full commit SHA of actions/checkout v7.0.1, as GitHub recommends
+      # for third-party code; nothing here pushes, so no token is kept in the checkout.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      # The same Nu Html Checker image the local checks use, pinned by digest.
+      # --Werror makes warnings fail too, as CLAUDE.md requires.
+      - name: Validate HTML and CSS
+        run: >-
+          docker run --rm -v "$PWD":/data:ro
+          ghcr.io/validator/validator@sha256:2dd4135ca29ec0ebf40d8cc34041214f43a516396384283ea92c98e67a3cd5e2
+          vnu --Werror --also-check-css /data/index.html /data/404.html /data/style.css
+          $(test -d posts && echo /data/posts)
+
+      - name: No vendor-prefixed or proprietary CSS
+        run: |
+          if grep -rnE --include='*.html' --include='*.css' --include='*.js' -e '-(webkit|moz|ms|o)-|BlinkMacSystemFont|text-rendering|apple-|msapplication' .; then
+            exit 1
+          fi
+
+      - name: No email address in any file
+        run: |
+          if git grep -nIiE '[[:alnum:]._%+-]+@[[:alnum:].-]+\.[[:alpha:]]{2,}'; then
+            exit 1
+          fi
+
+      - name: Feed is well-formed XML
+        run: python3 -I -c "import xml.dom.minidom; xml.dom.minidom.parse('feed.atom')"
+
+      - name: Plain-text files are ASCII only
+        run: |
+          if LC_ALL=C grep -nP '[^\x00-\x7F]' LICENSE.txt robots.txt; then
+            exit 1
+          fi
