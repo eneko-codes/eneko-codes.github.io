@@ -19,6 +19,8 @@ framework, no build step, no package manager, no dependencies, no JavaScript.
 | `robots.txt` | Crawler access control: the feed only. |
 | `LICENSE.txt` | The copyright notice every page links to. |
 | `README.md` | A short public description of the repository. |
+| `CLAUDE.md` | This file: the specification the site is built to. |
+| `.gitignore` | Keeps macOS Finder metadata and Claude Code's local settings out of the repository. |
 | `.nojekyll` | An empty file that tells GitHub Pages the branch needs no build step, so it deploys every file as it is instead of running Jekyll. |
 
 There are no other pages. There is no site generator and no frontmatter, and nothing
@@ -451,9 +453,9 @@ comes from typeface, size, weight, colour and space, never from decoration.
 - Restraint: every visual element carries meaning. No ornament, icons, illustrations,
   gradients, shadows, background images or animation; interaction is shown by a change
   of colour.
-- Consistency: new work reuses the existing custom properties and the existing spacing
-  and type scales before introducing anything new; a new colour, font stack or width
-  becomes a custom property first.
+- Consistency: new work reuses the existing tokens, spacing and type scale before
+  introducing anything new; a new design value becomes a token first (see
+  [Authoring](#authoring)).
 - Both colour schemes are designed, not derived: each colour has a chosen value in each.
 
 ### Layout
@@ -474,9 +476,9 @@ comes from typeface, size, weight, colour and space, never from decoration.
 - One type scale of named sizes, from title to label. Title levels differ in size, all
   in bold serif in the strongest text colour, and are balanced over their lines
   (`text-wrap: balance`).
-- Only weights the typefaces really have, so the browser never synthesizes one: the
-  serif in regular and bold; the sans in regular, medium (dates), and demibold (site
-  title, table headers).
+- Only weights that Charter and Avenir Next, the first fonts of the two stacks, really
+  have, so neither is drawn with a synthesized weight: the serif in regular and bold;
+  the sans in regular, medium (dates), and demibold (site title, table headers).
 - A comfortable body size and line height; italic only where the HTML element calls for
   it; uppercase only through CSS, for small metadata, never in the source text.
 - Code in a monospace stack, slightly smaller than body text.
@@ -488,8 +490,8 @@ comes from typeface, size, weight, colour and space, never from decoration.
   The two are mirrored ramps of that hue.
 - Three surfaces: the page, a slightly raised surface for code, and a hairline colour
   for rules and table lines.
-- Three text tiers, from most to least contrast: strong for titles and the site title
-  (pure white in the dark scheme), body for reading text, muted for metadata (dates,
+- Three text tiers, from most to least contrast: strong for titles, the site title and
+  table header cells (pure white in the dark scheme), body for reading text, muted for metadata (dates,
   footer, captions, quotations, the empty state). Each tier is clearly apart from the
   next in both schemes.
 - One blue accent hue, used only for interaction and the quotation bar, never for large

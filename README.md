@@ -1,4 +1,4 @@
-# personal-blog
+# Unbuilt
 
 A developer blog written by hand in HTML and CSS and served as static files. There is no
 framework, build step, package manager, dependency or JavaScript: every file in the
@@ -17,6 +17,7 @@ repository is the file a browser receives.
 | `LICENSE.txt` | The copyright notice: all rights reserved. |
 | `CLAUDE.md` | The full specification the site is built to. |
 | `.nojekyll` | Tells GitHub Pages to publish the files as they are, without Jekyll. |
+| `.gitignore` | Keeps local macOS and editor files out of the repository. |
 
 ## Previewing
 
