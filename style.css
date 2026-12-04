@@ -1,0 +1,260 @@
+/* Every design value lives here; CLAUDE.md describes the intent behind them. */
+
+:root {
+  color-scheme: light dark;
+
+  /* Each colour: its light-scheme value, then its dark-scheme value. */
+  --colour-background: light-dark(#fbf8f3, #1c1a17);
+  --colour-text: light-dark(#1f1c19, #ebe4da);
+  --colour-muted: light-dark(#675e55, #a99f93);
+  --colour-accent: light-dark(#9c3b1b, #ec9a74);
+  --colour-rule: light-dark(#ddd5ca, #3b3631);
+  --colour-code-background: light-dark(#f1ebe2, #27241f);
+
+  --font-reading: Charter, "Bitstream Charter", "Iowan Old Style", Georgia, serif;
+  --font-wayfinding: "Avenir Next", Avenir, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-code: Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
+
+  --width-content: 38rem;
+  --space-gutter: 1.25rem;
+  --space-small: 0.5rem;
+  --space-paragraph: 1.25rem;
+  --space-group: 2.5rem;
+  --space-region: 4rem;
+}
+
+/* The page is at least as tall as the visible viewport, following mobile toolbars as
+   they show and hide, and main takes the spare space, so the footer rests at the
+   bottom even when the content is short. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100dvh;
+  margin: 0;
+  padding-inline: var(--space-gutter);
+  background-color: var(--colour-background);
+  color: var(--colour-text);
+  font-family: var(--font-reading);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+/* Header, main and footer share one centred reading column. The gutter sits on body,
+   outside the column, so every hairline spans exactly the width of the text. Flex
+   items with auto margins are not stretched, hence the explicit inline size. */
+body > header,
+main,
+body > footer {
+  inline-size: 100%;
+  max-inline-size: var(--width-content);
+  margin-inline: auto;
+}
+
+body > header {
+  padding-block: var(--space-paragraph);
+  border-block-end: 1px solid var(--colour-rule);
+}
+
+main {
+  flex-grow: 1;
+  padding-block: var(--space-group) var(--space-region);
+}
+
+body > footer {
+  padding-block: var(--space-group);
+  border-block-start: 1px solid var(--colour-rule);
+  color: var(--colour-muted);
+  font-family: var(--font-wayfinding);
+  font-size: 0.875rem;
+}
+
+/* The footer is already set small; small print there keeps that size. */
+body > footer small {
+  font-size: inherit;
+}
+
+body > footer p {
+  margin-block: 0 var(--space-small);
+}
+
+body > footer p:last-child {
+  margin-block-end: 0;
+}
+
+p,
+ul,
+ol,
+pre,
+blockquote,
+figure {
+  margin-block: 0 var(--space-paragraph);
+}
+
+h1,
+h2,
+h3 {
+  margin-block: 0;
+  line-height: 1.25;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: 2rem;
+}
+
+h2 {
+  font-size: 1.5rem;
+}
+
+h3 {
+  font-size: 1.25rem;
+}
+
+/* Links */
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover,
+a:focus {
+  color: var(--colour-accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a {
+    transition: color 0.15s ease-out;
+  }
+}
+
+/* Wayfinding: the site title and dates use the sans voice. */
+
+.site-title {
+  margin: 0;
+  font-family: var(--font-wayfinding);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.site-title a,
+.post-index a {
+  text-decoration-line: none;
+}
+
+time {
+  font-family: var(--font-wayfinding);
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--colour-muted);
+}
+
+/* Home page */
+
+.no-posts {
+  margin-block-end: 0;
+  color: var(--colour-muted);
+}
+
+/* The empty-state message is always in the markup; it shows only while the index holds
+   no entry, so adding or removing posts never touches it. */
+.post-index:has(article) .no-posts {
+  display: none;
+}
+
+.post-index h2 {
+  font-size: 1.25rem;
+}
+
+.post-index article {
+  margin-block-end: var(--space-group);
+}
+
+.post-index article p {
+  margin-block-end: var(--space-small);
+}
+
+/* Not-found page */
+
+.not-found {
+  margin-block-start: var(--space-paragraph);
+}
+
+/* Post */
+
+.post > header {
+  margin-block-end: var(--space-group);
+}
+
+.post > header h1 {
+  margin-block-end: var(--space-small);
+}
+
+.post h2 {
+  margin-block: var(--space-group) var(--space-paragraph);
+}
+
+.post blockquote {
+  margin-inline: 0;
+  padding-inline-start: var(--space-paragraph);
+  border-inline-start: 0.2rem solid var(--colour-accent);
+  color: var(--colour-muted);
+  font-style: italic;
+}
+
+.post blockquote p:last-child {
+  margin-block-end: 0;
+}
+
+.post figure {
+  margin-inline: 0;
+}
+
+.post figcaption {
+  margin-block-start: var(--space-small);
+  color: var(--colour-muted);
+  font-family: var(--font-wayfinding);
+  font-size: 0.875rem;
+}
+
+.post table {
+  border-collapse: collapse;
+}
+
+.post th,
+.post td {
+  padding-block: var(--space-small);
+  padding-inline: 0 var(--space-paragraph);
+  border-block-end: 1px solid var(--colour-rule);
+  text-align: start;
+}
+
+.post thead th {
+  font-family: var(--font-wayfinding);
+  font-size: 0.875rem;
+}
+
+/* Code */
+
+code {
+  font-family: var(--font-code);
+  font-size: 0.875em;
+}
+
+pre {
+  padding: var(--space-paragraph);
+  overflow: auto;
+  overflow-wrap: normal;
+  background-color: var(--colour-code-background);
+  border-radius: 4px;
+  line-height: 1.5;
+}
+
+pre code {
+  font-size: 0.875rem;
+}

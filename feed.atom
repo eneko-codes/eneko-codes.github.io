@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+  <id>https://eneko-codes.github.io/</id>
+  <title>Unbuilt</title>
+  <updated>2026-12-04T00:00:00Z</updated>
+  <author>
+    <name>eneko-codes</name>
+  </author>
+  <link rel="self" href="feed.atom"/>
+  <link rel="alternate" type="text/html" href="index.html"/>
+  <rights>© 2026 eneko-codes. All rights reserved.</rights>
+</feed>

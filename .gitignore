@@ -1,0 +1,5 @@
+# macOS Finder metadata
+.DS_Store
+
+# Claude Code's local settings for this checkout
+.claude/settings.local.json

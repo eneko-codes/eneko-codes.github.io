@@ -1,0 +1,19 @@
+Copyright 2026 eneko-codes. All rights reserved.
+
+No part of this website, its text or its design may be reproduced,
+distributed, adapted or published without the prior written permission
+of the copyright holder, except as permitted by applicable law.
+
+Text and data mining reservation
+
+The rightholder expressly reserves the use of all works and other
+subject matter on this website for text and data mining, within the
+meaning of Article 4(3) of Directive (EU) 2019/790 of the European
+Parliament and of the Council of 17 April 2019 on copyright and related
+rights in the Digital Single Market. This includes reproduction and
+extraction for the development or training of artificial intelligence
+systems.
+
+This reservation is also expressed in machine-readable form in
+/robots.txt, which disallows automated access to every page of this
+website.
