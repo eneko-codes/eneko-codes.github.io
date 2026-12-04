@@ -394,12 +394,19 @@ that standard.
   sheets).
 - Elements are styled in context (`.post blockquote`, `.post-index h2`) when the style is
   not right for every instance of the element on every page.
-- Colours, font stacks and the content width are custom properties on `:root`, used
-  through `var()`. No colour literal outside `:root`.
+- Design tokens: every design value (colours, typefaces, font sizes and weights, line
+  heights, letter spacing, spacing, widths, borders, radii, durations) is a custom
+  property in the token block on `:root` at the top of `style.css`, grouped by kind and
+  named by role (`--colour-text-muted`, `--font-size-label`, `--space-group`), never by
+  appearance. Rules refer only to tokens, through `var()`; no design literal appears
+  outside `:root`.
+- Colours are written in `oklch()` (CSS Color 4), so that tokens of one hue differ only
+  in lightness. Every value is checked to lie inside the sRGB gamut, where the WCAG
+  contrast formula applies.
 - Colour schemes: `color-scheme: light dark` on `:root` and
-  `<meta name="color-scheme" content="light dark">`; each colour custom property holds
-  both of its values, `light-dark(<light>, <dark>)`, so the two schemes are defined side
-  by side and follow the reader's preference without a media query.
+  `<meta name="color-scheme" content="light dark">`; each colour token holds both of its
+  values, `light-dark(<light>, <dark>)`, so the two schemes are defined side by side and
+  follow the reader's preference without a media query.
 - Font stacks list named fonts and end in a CSS Fonts 3 generic family (`serif`,
   `sans-serif`, `monospace`).
 - Lengths: `rem` for font sizes and spacing, `em` for sizes relative to the element's own
@@ -462,22 +469,31 @@ comes from typeface, size, weight, colour and space, never from decoration.
 
 ### Typography
 
-- Two voices: a serif for everything that is read (titles, body, quotes), and a small
-  sans for wayfinding and metadata (site title, dates, footer).
-- A comfortable body size and line height; titles distinguished by size and weight, and
-  balanced over their lines (`text-wrap: balance`).
-- Few weights; italic only where the HTML element calls for it; uppercase only through
-  CSS, for small metadata, never in the source text.
+- Two voices: a serif for everything that is read (titles, body, quotes), and a sans
+  for wayfinding and metadata (site title, dates, footer, captions, table headers).
+- One type scale of named sizes, from title to label. Title levels differ in size, all
+  in bold serif in the strongest text colour, and are balanced over their lines
+  (`text-wrap: balance`).
+- Only weights the typefaces really have, so the browser never synthesizes one: the
+  serif in regular and bold; the sans in regular, medium (dates), and demibold (site
+  title, table headers).
+- A comfortable body size and line height; italic only where the HTML element calls for
+  it; uppercase only through CSS, for small metadata, never in the source text.
 - Code in a monospace stack, slightly smaller than body text.
 
 ### Colour
 
-- A warm, low-saturation palette: an off-white page and near-black text in the light
-  scheme, their warm counterparts in the dark one.
-- One accent hue, used only for interaction and emphasis, never for large areas or body
-  text.
-- A muted text colour for secondary information, a hairline colour for rules, and a
-  slightly raised background for code.
+- A cool, low-saturation palette: every neutral shares one blue-grey hue. The dark
+  scheme is a deep blue-black page; the light scheme a near-white page of the same hue.
+  The two are mirrored ramps of that hue.
+- Three surfaces: the page, a slightly raised surface for code, and a hairline colour
+  for rules and table lines.
+- Three text tiers, from most to least contrast: strong for titles and the site title
+  (pure white in the dark scheme), body for reading text, muted for metadata (dates,
+  footer, captions, quotations, the empty state). Each tier is clearly apart from the
+  next in both schemes.
+- One blue accent hue, used only for interaction and the quotation bar, never for large
+  areas or body text.
 - Every colour pair meets the contrast minimums under [Accessibility](#accessibility) in
   both schemes.
 
@@ -485,10 +501,10 @@ comes from typeface, size, weight, colour and space, never from decoration.
 
 - Links: in prose and in the footer, underlined; in the site title and the post index,
   not; on hover and focus, the accent colour.
-- Site title: the small sans, the same on every page.
+- Site title: the sans in demibold and the strong text colour, the same on every page.
 - Footer: the small sans in muted text.
-- Post index entry: the date in small uppercase muted sans above the title; entries
-  separated by consistent space.
+- Post index entry: the date in small uppercase muted sans above the title, which is in
+  the strong text colour; entries separated by consistent space.
 - Empty state and not-found sentence: plain reading text; the empty state in muted text,
   shown only while the post index holds no entry.
 - Table: hairline rules between rows, header cells in the small sans, no boxes or

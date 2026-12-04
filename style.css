@@ -1,27 +1,69 @@
-/* Every design value lives here; CLAUDE.md describes the intent behind them. */
+/* Every design value lives in the tokens below; the rules after them only refer to
+   tokens. CLAUDE.md describes the intent behind them. */
+
+/* ── Design tokens ─────────────────────────────────────────────────────────── */
 
 :root {
   color-scheme: light dark;
 
-  /* Each colour: its light-scheme value, then its dark-scheme value. */
-  --colour-background: light-dark(#fbf8f3, #1c1a17);
-  --colour-text: light-dark(#1f1c19, #ebe4da);
-  --colour-muted: light-dark(#675e55, #a99f93);
-  --colour-accent: light-dark(#9c3b1b, #ec9a74);
-  --colour-rule: light-dark(#ddd5ca, #3b3631);
-  --colour-code-background: light-dark(#f1ebe2, #27241f);
+  /* Colour. One cool blue-grey hue (258) for every neutral, in OKLCh so that a
+     token differs from its neighbours only in lightness. Each token is
+     light-dark(<light scheme>, <dark scheme>); the two ramps mirror each other. */
+  --colour-surface: light-dark(oklch(0.990 0.003 258), oklch(0.180 0.017 258));
+  --colour-surface-raised: light-dark(oklch(0.960 0.007 258), oklch(0.225 0.020 258));
+  --colour-border: light-dark(oklch(0.900 0.012 258), oklch(0.320 0.020 258));
 
+  /* Three text tiers, from most to least contrast: titles, reading text, metadata. */
+  --colour-text-strong: light-dark(oklch(0.180 0.017 258), oklch(1 0 0));
+  --colour-text: light-dark(oklch(0.300 0.017 258), oklch(0.920 0.010 258));
+  --colour-text-muted: light-dark(oklch(0.500 0.020 258), oklch(0.730 0.020 258));
+
+  /* The one accent: interaction and the quotation bar. */
+  --colour-accent: light-dark(oklch(0.520 0.170 255), oklch(0.740 0.130 255));
+
+  /* Typefaces: a serif for reading, a sans for wayfinding and metadata. */
   --font-reading: Charter, "Bitstream Charter", "Iowan Old Style", Georgia, serif;
   --font-wayfinding: "Avenir Next", Avenir, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --font-code: Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
 
-  --width-content: 38rem;
-  --space-gutter: 1.25rem;
+  /* Type scale. The body size is the base; every other size is relative to the root. */
+  --font-size-title: 2rem;
+  --font-size-heading: 1.5rem;
+  --font-size-subheading: 1.25rem;
+  --font-size-body: 1.125rem;
+  --font-size-small: 0.875rem;
+  --font-size-label: 0.8125rem;
+  --font-size-code: 0.875em;
+
+  /* Weights that the typefaces really have: the serif has regular and bold, the sans
+     also medium and demibold, so no weight is synthesized. */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --line-height-body: 1.6;
+  --line-height-heading: 1.25;
+  --line-height-code: 1.5;
+  --letter-spacing-label: 0.06em;
+
+  /* Space, from smallest to largest. */
   --space-small: 0.5rem;
   --space-paragraph: 1.25rem;
+  --space-gutter: 1.25rem;
   --space-group: 2.5rem;
   --space-region: 4rem;
+
+  --width-content: 38rem;
+  --border-hairline: 1px solid var(--colour-border);
+  --border-quotation: 0.2rem solid var(--colour-accent);
+  --underline-thickness: 1px;
+  --underline-offset: 0.2em;
+  --radius-small: 4px;
+  --duration-transition: 0.15s;
 }
+
+/* ── Page layout ───────────────────────────────────────────────────────────── */
 
 /* The page is at least as tall as the visible viewport, following mobile toolbars as
    they show and hide, and main takes the spare space, so the footer rests at the
@@ -32,11 +74,12 @@ body {
   min-block-size: 100dvh;
   margin: 0;
   padding-inline: var(--space-gutter);
-  background-color: var(--colour-background);
+  background-color: var(--colour-surface);
   color: var(--colour-text);
   font-family: var(--font-reading);
-  font-size: 1.125rem;
-  line-height: 1.6;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
   overflow-wrap: break-word;
 }
 
@@ -53,7 +96,7 @@ body > footer {
 
 body > header {
   padding-block: var(--space-paragraph);
-  border-block-end: 1px solid var(--colour-rule);
+  border-block-end: var(--border-hairline);
 }
 
 main {
@@ -63,10 +106,10 @@ main {
 
 body > footer {
   padding-block: var(--space-group);
-  border-block-start: 1px solid var(--colour-rule);
-  color: var(--colour-muted);
+  border-block-start: var(--border-hairline);
+  color: var(--colour-text-muted);
   font-family: var(--font-wayfinding);
-  font-size: 0.875rem;
+  font-size: var(--font-size-small);
 }
 
 /* The footer is already set small; small print there keeps that size. */
@@ -82,6 +125,8 @@ body > footer p:last-child {
   margin-block-end: 0;
 }
 
+/* ── Text ──────────────────────────────────────────────────────────────────── */
+
 p,
 ul,
 ol,
@@ -91,33 +136,35 @@ figure {
   margin-block: 0 var(--space-paragraph);
 }
 
+/* Titles take the strongest text colour; their levels differ in size. */
 h1,
 h2,
 h3 {
   margin-block: 0;
-  line-height: 1.25;
-  font-weight: 700;
+  color: var(--colour-text-strong);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-heading);
   text-wrap: balance;
 }
 
 h1 {
-  font-size: 2rem;
+  font-size: var(--font-size-title);
 }
 
 h2 {
-  font-size: 1.5rem;
+  font-size: var(--font-size-heading);
 }
 
 h3 {
-  font-size: 1.25rem;
+  font-size: var(--font-size-subheading);
 }
 
-/* Links */
+/* ── Links ─────────────────────────────────────────────────────────────────── */
 
 a {
   color: inherit;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
+  text-decoration-thickness: var(--underline-thickness);
+  text-underline-offset: var(--underline-offset);
 }
 
 a:hover,
@@ -127,18 +174,19 @@ a:focus {
 
 @media (prefers-reduced-motion: no-preference) {
   a {
-    transition: color 0.15s ease-out;
+    transition: color var(--duration-transition) ease-out;
   }
 }
 
-/* Wayfinding: the site title and dates use the sans voice. */
+/* ── Wayfinding: site title and dates ──────────────────────────────────────── */
 
 .site-title {
   margin: 0;
+  color: var(--colour-text-strong);
   font-family: var(--font-wayfinding);
-  font-size: 1.125rem;
-  font-weight: 600;
-  line-height: 1.25;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading);
 }
 
 .site-title a,
@@ -147,18 +195,19 @@ a:focus {
 }
 
 time {
+  color: var(--colour-text-muted);
   font-family: var(--font-wayfinding);
-  font-size: 0.8125rem;
-  letter-spacing: 0.06em;
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-label);
   text-transform: uppercase;
-  color: var(--colour-muted);
 }
 
-/* Home page */
+/* ── Home page ─────────────────────────────────────────────────────────────── */
 
 .no-posts {
   margin-block-end: 0;
-  color: var(--colour-muted);
+  color: var(--colour-text-muted);
 }
 
 /* The empty-state message is always in the markup; it shows only while the index holds
@@ -168,7 +217,7 @@ time {
 }
 
 .post-index h2 {
-  font-size: 1.25rem;
+  font-size: var(--font-size-subheading);
 }
 
 .post-index article {
@@ -179,13 +228,13 @@ time {
   margin-block-end: var(--space-small);
 }
 
-/* Not-found page */
+/* ── Not-found page ────────────────────────────────────────────────────────── */
 
 .not-found {
   margin-block-start: var(--space-paragraph);
 }
 
-/* Post */
+/* ── Post ──────────────────────────────────────────────────────────────────── */
 
 .post > header {
   margin-block-end: var(--space-group);
@@ -199,11 +248,15 @@ time {
   margin-block: var(--space-group) var(--space-paragraph);
 }
 
+.post h3 {
+  margin-block: var(--space-group) var(--space-small);
+}
+
 .post blockquote {
   margin-inline: 0;
   padding-inline-start: var(--space-paragraph);
-  border-inline-start: 0.2rem solid var(--colour-accent);
-  color: var(--colour-muted);
+  border-inline-start: var(--border-quotation);
+  color: var(--colour-text-muted);
   font-style: italic;
 }
 
@@ -217,9 +270,9 @@ time {
 
 .post figcaption {
   margin-block-start: var(--space-small);
-  color: var(--colour-muted);
+  color: var(--colour-text-muted);
   font-family: var(--font-wayfinding);
-  font-size: 0.875rem;
+  font-size: var(--font-size-small);
 }
 
 .post table {
@@ -230,31 +283,36 @@ time {
 .post td {
   padding-block: var(--space-small);
   padding-inline: 0 var(--space-paragraph);
-  border-block-end: 1px solid var(--colour-rule);
+  border-block-end: var(--border-hairline);
   text-align: start;
+}
+
+.post th {
+  color: var(--colour-text-strong);
 }
 
 .post thead th {
   font-family: var(--font-wayfinding);
-  font-size: 0.875rem;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
 }
 
-/* Code */
+/* ── Code ──────────────────────────────────────────────────────────────────── */
 
 code {
   font-family: var(--font-code);
-  font-size: 0.875em;
+  font-size: var(--font-size-code);
 }
 
 pre {
   padding: var(--space-paragraph);
   overflow: auto;
   overflow-wrap: normal;
-  background-color: var(--colour-code-background);
-  border-radius: 4px;
-  line-height: 1.5;
+  background-color: var(--colour-surface-raised);
+  border-radius: var(--radius-small);
+  line-height: var(--line-height-code);
 }
 
 pre code {
-  font-size: 0.875rem;
+  font-size: var(--font-size-small);
 }
